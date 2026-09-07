@@ -9,7 +9,8 @@ License: GPL-3
 Suggests:
   Seurat       (>= 5.0.0),
   Signac       (>= 1.12.0),
-  ArchR        (>= 1.0.1)  
+  ArchR        (>= 1.0.1),
+  testthat     (>= 3.0.0)
 Depends:
   data.table   (>= 1.14.8),
   Matrix       (>= 1.5.3),
@@ -25,3 +26,4 @@ Depends:
   RColorBrewer (>= 1.1-3)
 Encoding: UTF-8
 RoxygenNote: 7.3.2
+Config/testthat/edition: 3
