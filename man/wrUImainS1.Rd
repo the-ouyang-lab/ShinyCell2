@@ -4,7 +4,7 @@
 \alias{wrUImainS1}
 \title{Write code for ui.R}
 \usage{
-wrUImainS1(prefix, ptsiz)
+wrUImainS1(prefix, ptsiz, hasMultiSlides = FALSE)
 }
 \description{
 Write code for ui.R
