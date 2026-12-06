@@ -1,0 +1,34 @@
+* using log directory ‘/home/med-sal/git_Projects/ShinyCell2/ShinyCell2.Rcheck’
+* using R version 4.3.3 (2024-02-29)
+* using platform: x86_64-pc-linux-gnu (64-bit)
+* R was compiled by
+    gcc (Ubuntu 13.2.0-23ubuntu3) 13.2.0
+    GNU Fortran (Ubuntu 13.2.0-23ubuntu3) 13.2.0
+* running under: Ubuntu 24.04.4 LTS
+* using session charset: UTF-8
+* using option ‘--no-manual’
+* checking for file ‘ShinyCell2/DESCRIPTION’ ... OK
+* checking extension type ... Package
+* this is package ‘ShinyCell2’ version ‘1.0.0’
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... ERROR
+Packages required but not available:
+  'hdf5r', 'reticulate', 'gridExtra', 'future'
+
+Packages suggested but not available: 'Seurat', 'Signac', 'ArchR'
+
+Depends: includes the non-default packages:
+  'data.table', 'Matrix', 'hdf5r', 'reticulate', 'R.utils', 'ggplot2',
+  'grid', 'gridExtra', 'glue', 'readr', 'future', 'RColorBrewer'
+Adding so many packages to the search path is excessive and importing
+selectively is preferable.
+
+The suggested packages are required for a complete check.
+Checking can be attempted without them by setting the environment
+variable _R_CHECK_FORCE_SUGGESTS_ to a false value.
+
+See section ‘The DESCRIPTION file’ in the ‘Writing R Extensions’
+manual.
+* DONE
+Status: 1 ERROR

@@ -70,22 +70,67 @@ makeShinyFilesGEX <- function(
       }
       gex.assay = setdiff(gex.assay, "peaks")
     }
-    if(class(obj@assays[[gex.assay[1]]]) == "Assay5"){
-      # Seurat v5: check if layers are joined
-      if(!(gex.slot[1] %in% names(obj@assays[[gex.assay[1]]]@layers))){
-        stop(paste0("gex.slot not found in gex.assay. ",
-                    "Are layers joined? run obj <- JoinLayers(obj)"))
+    # Validate the requested expression layer for every selected assay before
+    # any output files are created. Reporting the actual assay, requested layer
+    # and available layers is substantially more useful than failing later in
+    # matrix access with an internal Seurat/HDF5 error.
+    for(iAssay in gex.assay){
+      assay <- obj@assays[[iAssay]]
+      if(is.null(assay)){
+        stop("Assay '", iAssay, "' was not found in the Seurat object.",
+             call. = FALSE)
+      }
+
+      if(inherits(assay, "Assay5")){
+        available_layers <- names(assay@layers)
+        if(!(gex.slot[1] %in% available_layers)){
+          stop(
+            "Layer '", gex.slot[1], "' was not found in assay '", iAssay, "'. ",
+            "Available layers: ", paste(available_layers, collapse = ", "), ". ",
+            "If this is a split Seurat v5 assay, run obj <- JoinLayers(obj).",
+            call. = FALSE
+          )
+        }
+      }else if(!(gex.slot[1] %in% slotNames(assay))){
+        stop(
+          "Slot '", gex.slot[1], "' was not found in assay '", iAssay, "'. ",
+          "Available slots: ", paste(slotNames(assay), collapse = ", "), ".",
+          call. = FALSE
+        )
       }
     }
-    defGenes = Seurat::VariableFeatures(obj)[1:10]
-    if(is.na(defGenes[1])){
-      warning(paste0("Variable genes for seurat object not found! Have you ",
-                     "ran `FindVariableFeatures` or `SCTransform`?"))
-      defGenes = rownames(obj)[1:10]
+
+    # Variable features are a convenient default for the initial genes shown
+    # by the app, but they are not required for a valid Seurat object. A newly
+    # created or minimally processed object may have none. In that case fall
+    # back to the first features of the default assay instead of indexing an
+    # empty vector (which previously produced "argument is of length zero").
+    defGenes <- Seurat::VariableFeatures(obj)
+    if(length(defGenes) == 0L){
+      warning(
+        paste0(
+          "Variable features were not found in the Seurat object; using the ",
+          "first features of the default assay as ShinyCell2 defaults. ",
+          "Run `FindVariableFeatures` or `SCTransform` to choose variable ",
+          "features explicitly."
+        ),
+        call. = FALSE
+      )
+      defGenes <- rownames(obj)
+    }
+    defGenes <- head(defGenes, 10L)
+    if(length(defGenes) == 0L){
+      stop("The default Seurat assay contains no features.", call. = FALSE)
+    }
+    # The UI expects two default genes. For the unusual but valid case of a
+    # one-feature assay, use that same feature for both defaults.
+    if(length(defGenes) == 1L){
+      defGenes <- rep(defGenes, 2L)
     }
     if(is.na(dimred.to.use[1])){
       dimred.to.use = setdiff(names(obj@reductions), c("pca","ref.pca","lsi"))
-      dimred.to.use = c(DefaultDimReduc(obj), setdiff(dimred.to.use, DefaultDimReduc(obj)))
+      default_dimred <- SeuratObject::DefaultDimReduc(obj)
+      dimred.to.use = c(default_dimred, setdiff(dimred.to.use, default_dimred))
     }
     sc1meta = data.table(cellID = rownames(obj@meta.data), obj@meta.data)
     
